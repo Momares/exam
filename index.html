@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آزمون‌یار استخدامی | ۲۰ روز تا موفقیت</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- نوار کناری -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">🎯</div>
+        <div class="brand-text">
+          <h1>آزمون‌یار استخدامی</h1>
+          <span>برنامه ۲۰ روزه + درس‌نامه</span>
+        </div>
+        <button class="icon-btn mobile-close" id="closeSidebarBtn" aria-label="بستن منو">✕</button>
+      </div>
+
+      <div class="countdown-mini" id="sidebarCountdown">
+        <div class="countdown-num" id="sidebarDaysLeft">۲۰</div>
+        <div class="countdown-meta">
+          <strong>روز تا آزمون</strong>
+          <small id="sidebarExamDate">تاریخ تنظیم‌نشده</small>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">🏠</span>
+          <span>داشبورد و نقشه راه</span>
+        </button>
+        <button class="nav-item" data-view="study">
+          <span class="nav-icon">📘</span>
+          <span>درس‌نامه</span>
+        </button>
+        <button class="nav-item" data-view="quiz-setup">
+          <span class="nav-icon">📝</span>
+          <span>شروع آزمون / تست</span>
+        </button>
+        <button class="nav-item" data-view="bank">
+          <span class="nav-icon">📚</span>
+          <span>بانک سوالات و مرور</span>
+        </button>
+        <button class="nav-item" data-view="mistakes">
+          <span class="nav-icon">🔁</span>
+          <span>غلط‌ها و نشان‌شده‌ها</span>
+          <span class="nav-badge" id="navMistakesCount">0</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>تنظیمات و پشتیبان</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="active-subject-pill" id="activeSubjectPill">
+          <span class="pill-dot"></span>
+          <div>
+            <small>درس فعال</small>
+            <strong id="sidebarActiveSubjectTitle">امنیت داده</strong>
+          </div>
+        </div>
+        <button class="theme-toggle" id="themeToggleBtn">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">حالت شب</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- لایه تیره برای موبایل -->
+    <div class="backdrop" id="backdrop"></div>
+
+    <!-- محتوای اصلی -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button class="icon-btn menu-btn" id="openSidebarBtn" aria-label="باز کردن منو">☰</button>
+          <div>
+            <h2 class="page-title" id="pageTitle">داشبورد و نقشه راه ۲۰ روزه</h2>
+            <p class="page-subtitle" id="pageSubtitle">مرور منظم درس به درس برای آمادگی آزمون استخدامی</p>
+          </div>
+        </div>
+        <div class="topbar-left">
+          <div class="subject-switcher">
+            <label for="globalSubjectSelect">درس:</label>
+            <select id="globalSubjectSelect"></select>
+          </div>
+        </div>
+      </header>
+
+      <main class="content" id="mainContent">
+        <!-- محتوا به‌صورت پویا توسط app.js رندر می‌شود -->
+      </main>
+    </div>
+  </div>
+
+  <!-- اعلان کوتاه -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- مودال بزرگ‌نمایی نمودارها و تصاویر -->
+  <div class="diagram-lightbox" id="diagramLightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="diagram-lightbox-card">
+      <div class="diagram-lightbox-head">
+        <strong id="lightboxTitle">نمودار آموزشی</strong>
+        <button class="icon-btn" id="lightboxCloseBtn" aria-label="بستن">✕</button>
+      </div>
+      <div class="diagram-lightbox-body" id="lightboxBody"></div>
+      <p class="diagram-lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- داده‌ها (سازگار با اجرای مستقیم فایل و سرور محلی) -->
+  <script src="data/subjects.js"></script>
+  <script src="data/diagrams.js"></script>
+  <script src="data/data-security.js"></script>
+  <script src="data/database.js"></script>
+  <script src="data/net-security.js"></script>
+  <script src="data/operating-systems.js"></script>
+  <script src="data/software-engineering.js"></script>
+  <script src="data/computer-architecture.js"></script>
+  <script src="data/icdl.js"></script>
+  <script src="data/farsi.js"></script>
+  <script src="data/intelligence.js"></script>
+  <script src="data/math-stats.js"></script>
+  <script src="data/english.js"></script>
+  <script src="data/islamic-studies.js"></script>
+  <script src="data/general-knowledge.js"></script>
+  <script src="data/past-exams.js"></script>
+  <!-- منطق برنامه -->
+  <script src="app.js"></script>
+</body>
+</html>

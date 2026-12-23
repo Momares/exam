@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4a044e"/><stop offset="50%" stop-color="#a21caf"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <g stroke="#f5d0fe" stroke-opacity="0.14" stroke-width="1.5">
+    <path d="M0 120 H1280 M0 240 H1280 M0 360 H1280 M0 480 H1280 M0 600 H1280"/>
+    <path d="M160 0 V720 M320 0 V720 M480 0 V720 M640 0 V720 M800 0 V720 M960 0 V720 M1120 0 V720"/>
+  </g>
+  <!-- Normal distribution bell curve -->
+  <path d="M 140 530 C 260 530 330 480 390 340 C 440 220 480 155 540 155 C 600 155 640 220 690 340 C 750 480 820 530 940 530" fill="#f0abfc" fill-opacity="0.2" stroke="#f5d0fe" stroke-width="5" stroke-linecap="round"/>
+  <line x1="120" y1="530" x2="1120" y2="530" stroke="#e9d5ff" stroke-opacity="0.6" stroke-width="3"/>
+  <line x1="540" y1="130" x2="540" y2="530" stroke="#fde68a" stroke-dasharray="10 8" stroke-width="3"/>
+  <!-- Bar chart on right -->
+  <g transform="translate(860,260)">
+    <rect x="0" y="180" width="46" height="90" rx="8" fill="#38bdf8" fill-opacity="0.65"/>
+    <rect x="64" y="110" width="46" height="160" rx="8" fill="#e879f9" fill-opacity="0.7"/>
+    <rect x="128" y="40" width="46" height="230" rx="8" fill="#fde68a" fill-opacity="0.75"/>
+    <rect x="192" y="140" width="46" height="130" rx="8" fill="#34d399" fill-opacity="0.65"/>
+  </g>
+</svg>

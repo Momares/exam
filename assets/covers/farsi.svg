@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#064e3b"/><stop offset="55%" stop-color="#059669"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <circle cx="400" cy="360" r="300" fill="#6ee7b7" fill-opacity="0.16"/>
+  <!-- Stylized open book -->
+  <g transform="translate(220,175)">
+    <path d="M 40 60 Q 170 20 290 70 L 290 310 Q 170 260 40 300 Z" fill="#fef3c7" fill-opacity="0.9" stroke="#065f46" stroke-width="4"/>
+    <path d="M 540 60 Q 410 20 290 70 L 290 310 Q 410 260 540 300 Z" fill="#fde68a" fill-opacity="0.9" stroke="#065f46" stroke-width="4"/>
+    <g stroke="#065f46" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round">
+      <line x1="88" y1="115" x2="246" y2="105"/><line x1="88" y1="150" x2="246" y2="140"/><line x1="88" y1="185" x2="230" y2="177"/><line x1="88" y1="220" x2="246" y2="210"/>
+      <line x1="334" y1="105" x2="492" y2="115"/><line x1="334" y1="140" x2="492" y2="150"/><line x1="334" y1="175" x2="470" y2="183"/><line x1="334" y1="210" x2="492" y2="220"/>
+    </g>
+  </g>
+  <!-- Feather pen -->
+  <path d="M 960 130 C 1060 160 1070 280 960 390 L 870 490 L 905 385 C 895 270 910 190 960 130 Z" fill="#a7f3d0" fill-opacity="0.72" stroke="#ecfdf5" stroke-width="3"/>
+  <path d="M 855 510 L 970 190" stroke="#064e3b" stroke-width="4" stroke-linecap="round"/>
+  <!-- Islamic geometric star accent -->
+  <g transform="translate(1030,520)" fill="#fde68a" fill-opacity="0.28">
+    <rect x="-45" y="-45" width="90" height="90" rx="8"/>
+    <rect x="-45" y="-45" width="90" height="90" rx="8" transform="rotate(45)"/>
+  </g>
+</svg>

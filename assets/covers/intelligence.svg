@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3b0764"/><stop offset="52%" stop-color="#7e22ce"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <circle cx="420" cy="360" r="320" fill="#e879f9" fill-opacity="0.18"/>
+  <!-- Neural network brain constellation -->
+  <g stroke="#f0abfc" stroke-opacity="0.45" stroke-width="2.5">
+    <line x1="250" y1="240" x2="400" y2="180"/><line x1="250" y1="240" x2="360" y2="350"/>
+    <line x1="400" y1="180" x2="540" y2="250"/><line x1="400" y1="180" x2="360" y2="350"/>
+    <line x1="540" y1="250" x2="500" y2="430"/><line x1="360" y1="350" x2="500" y2="430"/>
+    <line x1="250" y1="240" x2="290" y2="460"/><line x1="290" y1="460" x2="500" y2="430"/>
+    <line x1="540" y1="250" x2="650" y2="340"/><line x1="500" y1="430" x2="650" y2="340"/>
+  </g>
+  <g>
+    <circle cx="250" cy="240" r="22" fill="#38bdf8"/><circle cx="400" cy="180" r="28" fill="#e879f9"/>
+    <circle cx="540" cy="250" r="24" fill="#c084fc"/><circle cx="360" cy="350" r="34" fill="#fde68a"/>
+    <circle cx="500" cy="430" r="26" fill="#34d399"/><circle cx="290" cy="460" r="20" fill="#f472b6"/>
+    <circle cx="650" cy="340" r="22" fill="#7dd3fc"/>
+  </g>
+  <!-- Geometric puzzle cubes on right -->
+  <g transform="translate(830,190)" fill="none" stroke-width="3">
+    <polygon points="120,0 240,65 120,130 0,65" fill="#a855f7" fill-opacity="0.35" stroke="#e9d5ff"/>
+    <polygon points="0,65 120,130 120,260 0,195" fill="#6b21a8" fill-opacity="0.55" stroke="#d8b4fe"/>
+    <polygon points="240,65 120,130 120,260 240,195" fill="#38bdf8" fill-opacity="0.32" stroke="#bae6fd"/>
+  </g>
+</svg>
