@@ -63,8 +63,9 @@
   let currentView = 'dashboard';
   let activeLessonTopicId = null;
   let activeQuiz = null; // { subjectId, mode, negativeMarking, timeLimitSec, remainingSec, timerId, questions, answers, index, finished, showPalette }
-  let bankFilters = { search: '', topic: 'all', onlyNotes: false, showAnswers: true };
+  let bankFilters = { search: '', topic: 'all', onlyNotes: false, showAnswers: true, limit: 50 };
   let mistakesTab = 'wrong'; // 'wrong' | 'bookmarks'
+  let mobileTocOpen = false;
 
   function saveState() {
     try {
@@ -154,6 +155,11 @@
 
     const { wrong } = getTotalMistakesAndBookmarks();
     document.getElementById('navMistakesCount').textContent = toFa(wrong);
+    const mbnBadge = document.getElementById('mbnMistakesCount');
+    if (mbnBadge) {
+      mbnBadge.textContent = toFa(wrong);
+      mbnBadge.classList.toggle('is-zero', wrong === 0);
+    }
 
     const select = document.getElementById('globalSubjectSelect');
     const ready = getReadySubjects();
@@ -161,7 +167,7 @@
       `<option value="${s.id}" ${s.id === state.activeSubjectId ? 'selected' : ''}>${s.icon} ${escapeHtml(s.title)}</option>`
     ).join('');
 
-    document.querySelectorAll('.nav-item').forEach(btn => {
+    document.querySelectorAll('.nav-item, .mbn-item').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.view === currentView || (currentView === 'quiz' && btn.dataset.view === 'quiz-setup'));
     });
 
@@ -429,6 +435,7 @@
               <span>🖼️ ${escapeHtml(d.title)}</span>
               <button type="button" class="diagram-zoom-btn" data-zoom-diagram="${escapeHtml(d.id)}">🔍 بزرگ‌نمایی</button>
             </div>
+            <div class="scroll-hint" style="padding:6px 12px 0">← برای دیدن ادامه شکل بکشید یا «بزرگ‌نمایی» را بزنید</div>
             <div class="lesson-figure-canvas" data-zoom-diagram="${escapeHtml(d.id)}">
               ${d.svg}
             </div>
@@ -506,7 +513,12 @@
       </div>
 
       <div class="study-layout">
-        <aside class="study-toc">
+        <div>
+          <button type="button" class="toc-mobile-toggle" id="tocMobileToggle">
+            <span>📑 فهرست فصل‌ها (${toFa(lesson.lessons.length)} فصل)</span>
+            <span id="tocMobileArrow">${mobileTocOpen ? 'بستن ▴' : 'مشاهده ▾'}</span>
+          </button>
+          <aside class="study-toc ${mobileTocOpen ? 'mobile-open' : ''}" id="studyTocList">
           ${lesson.lessons.map((l, i) => {
             const lid = getLid(l);
             const done = p.readLessons.includes(lid);
@@ -526,7 +538,8 @@
               </button>
             `;
           }).join('')}
-        </aside>
+          </aside>
+        </div>
 
         <article class="lesson-article">
           <div class="lesson-header">
@@ -566,9 +579,17 @@
       </div>
     `;
 
+    root.querySelector('#tocMobileToggle')?.addEventListener('click', () => {
+      mobileTocOpen = !mobileTocOpen;
+      root.querySelector('#studyTocList')?.classList.toggle('mobile-open', mobileTocOpen);
+      const arr = root.querySelector('#tocMobileArrow');
+      if (arr) arr.textContent = mobileTocOpen ? 'بستن ▴' : 'مشاهده ▾';
+    });
+
     root.querySelectorAll('.toc-item').forEach(btn => {
       btn.addEventListener('click', () => {
         activeLessonTopicId = btn.dataset.topic;
+        mobileTocOpen = false;
         renderStudy(root);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
@@ -1273,10 +1294,10 @@
       </div>
 
       <div style="margin-bottom:12px;font-size:13px;color:var(--text-soft)">
-        نمایش <strong>${toFa(filtered.length)}</strong> سوال از ${toFa(lesson.questions.length)} سوال (${escapeHtml(lesson.sourceFile)})
+        نمایش <strong>${toFa(Math.min(filtered.length, bankFilters.limit))}</strong> از <strong>${toFa(filtered.length)}</strong> سوال مطابق فیلتر (کل: ${toFa(lesson.questions.length)})
       </div>
 
-      ${filtered.length === 0 ? `<div class="empty-state"><div class="empty-icon">🔍</div><p>سوالی مطابق جستجوی شما پیدا نشد.</p></div>` : filtered.map(q => {
+      ${filtered.length === 0 ? `<div class="empty-state"><div class="empty-icon">🔍</div><p>سوالی مطابق جستجوی شما پیدا نشد.</p></div>` : filtered.slice(0, bankFilters.limit).map(q => {
         const bm = p.bookmarks.includes(q.id);
         const ans = p.answered[q.id];
         return `
@@ -1306,18 +1327,30 @@
           </article>
         `;
       }).join('')}
+      ${filtered.length > bankFilters.limit ? `
+        <div style="text-align:center;margin:18px 0">
+          <button class="btn btn-soft" id="loadMoreBankBtn" style="width:100%;max-width:340px">
+            نمایش ${toFa(Math.min(50, filtered.length - bankFilters.limit))} سوال دیگر (باقی‌مانده: ${toFa(filtered.length - bankFilters.limit)})
+          </button>
+        </div>
+      ` : ''}
     `;
 
     root.querySelector('#bankSearch').addEventListener('input', e => {
       bankFilters.search = e.target.value;
+      bankFilters.limit = 50;
       renderBank(root);
       const inp = document.getElementById('bankSearch');
       inp.focus();
       inp.setSelectionRange(inp.value.length, inp.value.length);
     });
-    root.querySelector('#bankTopic').addEventListener('change', e => { bankFilters.topic = e.target.value; renderBank(root); });
-    root.querySelector('#bankNotes').addEventListener('change', e => { bankFilters.onlyNotes = e.target.checked; renderBank(root); });
+    root.querySelector('#bankTopic').addEventListener('change', e => { bankFilters.topic = e.target.value; bankFilters.limit = 50; renderBank(root); });
+    root.querySelector('#bankNotes').addEventListener('change', e => { bankFilters.onlyNotes = e.target.checked; bankFilters.limit = 50; renderBank(root); });
     root.querySelector('#bankShowAns').addEventListener('change', e => { bankFilters.showAnswers = e.target.checked; renderBank(root); });
+    root.querySelector('#loadMoreBankBtn')?.addEventListener('click', () => {
+      bankFilters.limit += 50;
+      renderBank(root);
+    });
     root.querySelectorAll('[data-bm]').forEach(b => b.addEventListener('click', () => toggleBookmark(state.activeSubjectId, Number(b.dataset.bm))));
   }
 
@@ -1552,13 +1585,15 @@
   }
 
   /* ==================== GLOBAL EVENTS ==================== */
-  document.querySelectorAll('.nav-item').forEach(btn => {
+  document.querySelectorAll('.nav-item, .mbn-item').forEach(btn => {
     btn.addEventListener('click', () => navigate(btn.dataset.view));
   });
 
   document.getElementById('globalSubjectSelect').addEventListener('change', e => {
     state.activeSubjectId = e.target.value;
     activeLessonTopicId = null;
+    mobileTocOpen = false;
+    bankFilters.limit = 50;
     saveState();
     updateChrome();
     if (currentView === 'quiz') navigate('quiz-setup');
