@@ -1390,6 +1390,75 @@ window.LESSON_DIAGRAMS = {
       <text x="380" y="132" text-anchor="middle" font-size="10.6" font-weight="700" fill="var(--text-muted)">واحد D: .224–.239 (/28، 14 میزبان)  |  لینک P2P (قرمز): .240–.243 (/30، 2 میزبان)  |  رزرو/آزاد: .244–.255 (12 آدرس)</text>
       <text x="380" y="151" text-anchor="middle" font-size="10.2" font-weight="800" fill="#16a34a">کل مصرف: 128 + 64 + 32 + 16 + 4 = 244 آدرس — بدون هیچ‌گونه تداخل!</text>
     </svg>`
+  },
+
+  /* ==================== SOCIAL SECURITY LAW DIAGRAMS ==================== */
+  'ss-premium-split': {
+    id: 'ss-premium-split',
+    title: 'تفکیک نرخ حق بیمه در ماده ۲۸ قانون تأمین اجتماعی (+ ۳٪ بیمه بیکاری)',
+    caption: 'پایه قانونی ماده ۲۸ برابر ۳۰٪ است (۷٪ بیمه‌شده + ۲۰٪ کارفرما + ۳٪ دولت). برای کارگران مشمول قانون کار، ۳٪ بیمه بیکاری توسط کارفرما اضافه می‌شود (مجموعاً ۳۳٪).',
+    svg: `<svg viewBox="0 0 760 198" xmlns="http://www.w3.org/2000/svg">
+      <text x="380" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">نحوه تأمین حق بیمه مزد یا حقوق (ماده ۲۸ + ماده ۵ قانون بیمه بیکاری)</text>
+      <!-- Stacked bar width = 660px for 33% (20px per 1%) -->
+      <g font-weight="800" text-anchor="middle">
+        <rect x="50" y="48" width="140" height="58" rx="6" fill="#2563eb" fill-opacity="0.24" stroke="#2563eb" stroke-width="2"/>
+        <text x="120" y="74" font-size="14" fill="#2563eb">۷٪</text>
+        <text x="120" y="94" font-size="10.5" fill="var(--text)">سهم بیمه‌شده</text>
+
+        <rect x="190" y="48" width="400" height="58" rx="6" fill="#0d9488" fill-opacity="0.24" stroke="#0d9488" stroke-width="2"/>
+        <text x="390" y="74" font-size="14" fill="#0d9488">۲۰٪</text>
+        <text x="390" y="94" font-size="10.8" fill="var(--text)">سهم کارفرما (ماده ۲۸)</text>
+
+        <rect x="590" y="48" width="60" height="58" rx="6" fill="#d97706" fill-opacity="0.24" stroke="#d97706" stroke-width="2"/>
+        <text x="620" y="74" font-size="13" fill="#d97706">۳٪</text>
+        <text x="620" y="94" font-size="9.5" fill="var(--text)">دولت</text>
+
+        <rect x="656" y="48" width="60" height="58" rx="6" fill="#7c3aed" fill-opacity="0.26" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="686" y="74" font-size="13" fill="#7c3aed">۳٪</text>
+        <text x="686" y="94" font-size="9.2" fill="var(--text)">بیکاری</text>
+      </g>
+      <!-- Brackets -->
+      <line x1="50" y1="122" x2="650" y2="122" stroke="#0d9488" stroke-width="2.5"/>
+      <rect x="235" y="110" width="230" height="24" rx="12" fill="var(--bg-elevated)" stroke="#0d9488"/>
+      <text x="350" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="#0d9488">مجموع ماده ۲۸ = ۳۰ درصد</text>
+      <rect x="50" y="148" width="666" height="34" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)"/>
+      <text x="383" y="169" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">پرداخت ۳٪ بیمه بیکاری بر عهده کارفرماست → سهم واقعی کارفرما در مشمولان قانون کار: ۲۳٪ و کل حق بیمه: ۳۳٪</text>
+    </svg>`
+  },
+
+  'ss-claims-flow': {
+    id: 'ss-claims-flow',
+    title: 'مسیر قانونی اعتراض به بدهی بیمه‌ای و هیأت‌های تشخیص مطالبات (مواد ۴۲ تا ۵۰)',
+    caption: 'مهلت اعتراض به ابلاغ بدهی ۳۰ روز و مهلت تجدیدنظر از رأی هیأت بدوی ۲۰ روز است. رأی هیأت تجدیدنظر قطعی و لازم‌الاجراست.',
+    svg: `<svg viewBox="0 0 760 198" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arwSS" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#0e7490"/></marker></defs>
+      <g text-anchor="middle" font-weight="700">
+        <rect x="18" y="34" width="132" height="82" rx="12" fill="#2563eb" fill-opacity="0.16" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="84" y="62" font-size="11.5" font-weight="800" fill="#2563eb">ابلاغ بدهی</text>
+        <text x="84" y="82" font-size="10" fill="var(--text)">(ماده ۴۲)</text>
+        <text x="84" y="102" font-size="9.5" fill="var(--text-muted)">مهلت: ۳۰ روز</text>
+
+        <rect x="190" y="34" width="150" height="82" rx="12" fill="#0e7490" fill-opacity="0.18" stroke="#0e7490" stroke-width="1.8"/>
+        <text x="265" y="60" font-size="11.5" font-weight="800" fill="#0e7490">هیأت بدوی</text>
+        <text x="265" y="80" font-size="10" fill="var(--text)">تشخیص مطالبات (م ۴۳)</text>
+        <text x="265" y="100" font-size="9.5" fill="var(--text-muted)">۴ عضو • مهلت اعتراض: ۲۰ روز</text>
+
+        <rect x="380" y="34" width="170" height="82" rx="12" fill="#7c3aed" fill-opacity="0.18" stroke="#7c3aed" stroke-width="1.8"/>
+        <text x="465" y="60" font-size="11.5" font-weight="800" fill="#7c3aed">هیأت تجدیدنظر</text>
+        <text x="465" y="80" font-size="10" fill="var(--text)">(ماده ۴۴ — مرکز استان)</text>
+        <text x="465" y="100" font-size="9.5" fill="var(--text-muted)">۵ عضو • رأی قطعی و لازم‌الاجرا</text>
+
+        <rect x="590" y="34" width="152" height="82" rx="12" fill="#dc2626" fill-opacity="0.16" stroke="#dc2626" stroke-width="1.8"/>
+        <text x="666" y="62" font-size="11.5" font-weight="800" fill="#dc2626">اجراییات ثبت</text>
+        <text x="666" y="82" font-size="10" fill="var(--text)">(ماده ۵۰)</text>
+        <text x="666" y="102" font-size="9.5" fill="var(--text-muted)">وصول مطالبات قطعی</text>
+      </g>
+      <line x1="150" y1="75" x2="186" y2="75" stroke="#0e7490" stroke-width="2.2" marker-end="url(#arwSS)"/>
+      <line x1="340" y1="75" x2="376" y2="75" stroke="#0e7490" stroke-width="2.2" marker-end="url(#arwSS)"/>
+      <line x1="550" y1="75" x2="586" y2="75" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arwSS)"/>
+      <rect x="18" y="138" width="724" height="38" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)"/>
+      <text x="380" y="161" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--text)">اگر اصل حق‌بیمه بیش از ۱٬۵۰۰٬۰۰۰ ریال باشد رأی بدوی قابل تجدیدنظر است؛ عدم اعتراض در مهلت مقرر = قطعیت و اجرا (م ۵۰)</text>
+    </svg>`
   }
 };
 

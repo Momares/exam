@@ -201,6 +201,21 @@ window.EXAM_SUBJECTS = [
     coverImage: 'assets/covers/general-knowledge.svg'
   },
   {
+    id: 'social-security-law',
+    title: 'قوانین تامین اجتماعی',
+    englishTitle: 'Social Security Law',
+    category: 'عمومی',
+    icon: '⚖️',
+    color: '#0e7490',
+    dayRange: 'روز ۱۹',
+    sourceFiles: ['قانون تأمین اجتماعی ۱۳۵۴ + قانون بیمه بیکاری ۱۳۶۹ (منابع رسمی)'],
+    status: 'ready',
+    priority: 'بالا',
+    description: 'کلیات و تعاریف (ماده ۲)، نرخ حق بیمه ۳۰٪ (ماده ۲۸)، پیمانکاری ۵٪ (م ۳۸)، غرامت بیماری/بارداری/ازدواج، ازکارافتادگی/بازنشستگی/بازماندگان، بیمه بیکاری ۱۳۶۹ و هیأت‌های تشخیص مطالبات.',
+    dataVar: 'LESSON_SOCIAL_SECURITY_LAW',
+    coverImage: 'assets/covers/social-security-law.svg'
+  },
+  {
     id: 'past-exams',
     title: 'آزمون‌های گذشته (جمع‌بندی)',
     englishTitle: 'Past Exams',
