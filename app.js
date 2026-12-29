@@ -27,10 +27,89 @@
     return window.EXAM_SUBJECTS.filter(s => s.status === 'ready' && getLessonData(s.id));
   }
 
-  function defaultExamDate() {
+  // تاریخ دقیق آزمون: پنجشنبه ۲۴ دی ۱۴۰۵ = 2027-01-14 (امروز: سه‌شنبه ۸ دی ۱۴۰۵ = 2026-12-29 | ۲ هفته و ۲ روز مانده)
+  const OFFICIAL_EXAM_DATE = '2027-01-14';
+  const EXAM_DATE_VERSION = 4;
+
+  const SPECIALIZED_IDS = ['net-security', 'data-security', 'database', 'operating-systems', 'software-engineering', 'computer-architecture'];
+
+  // برنامه فشرده و منتورمحور ۱۶ روزه (سه‌شنبه ۸ دی تا چهارشنبه ۲۳ دی ۱۴۰۵):
+  // نکته ریاضی: ۵ تخصصی×۳ روز + مهندسی نرم‌افزار×۲ روز = ۱۷ روز (۱ روز بیش از فرصت ۱۶ روزه).
+  // برای پوشش ۱۰۰٪ تمام ۶۴ فصل تخصصی + ۱۰۰٪ قوانین تامین اجتماعی + تست عمومی‌ها:
+  // شبکه، دیتابیس و سیستم‌عامل هرکدام ۳ روز | معماری ۲ روز | امنیت داده ۱ روز فشرده | مهندسی نرم‌افزار ۲ روز
+  const STUDY_SCHEDULE_1405 = [
+    { date: '2026-12-29', faDate: 'سه‌شنبه ۸ دی', phase: 'تخصصی', mentorTip: 'امشب سه‌شنبه شب است: اگر حتی فصل‌های ۱ تا ۳ شبکه را ببندی و تستش را بزنی، شروع قدرتمندی داشته‌ای. صبح چهارشنبه ادامه بده!', tasks: [
+      { subjectId: 'net-security', lessonFrom: 1, lessonTo: 6, quizTarget: 235, mode: 'both', note: 'شبکه (روز ۱ از ۳) • فصل‌های ۱ تا ۶' }
+    ]},
+    { date: '2026-12-30', faDate: 'چهارشنبه ۹ دی', phase: 'تخصصی', mentorTip: 'در تست‌های شبکه و Switching فقط گزینه درست را نخوان؛ دلیل غلط بودن ۳ گزینه دیگر را هم سریع مرور کن.', tasks: [
+      { subjectId: 'net-security', lessonFrom: 7, lessonTo: 12, quizTarget: 235, mode: 'both', note: 'شبکه (روز ۲ از ۳) • فصل‌های ۷ تا ۱۲' }
+    ]},
+    { date: '2026-12-31', faDate: 'پنجشنبه ۱۰ دی', phase: 'تخصصی', mentorTip: 'امروز پرحجم‌ترین درس تخصصی بسته می‌شود! روی محاسبات Subnetting/VLSM و ابزارهای عیب‌یابی تمرکز ویژه بگذار.', tasks: [
+      { subjectId: 'net-security', lessonFrom: 13, lessonTo: 17, quizTarget: 234, mode: 'both', note: 'شبکه (روز ۳ از ۳) • فصل‌های ۱۳ تا ۱۷ (تکمیل شبکه)' }
+    ]},
+    { date: '2027-01-01', faDate: 'جمعه ۱۱ دی', phase: 'تخصصی', mentorTip: 'جمعه فرصت طلایی تمرکز عمیق است. مدل ER و تبدیل آن به جدول را روی کاغذ تمرین کن تا در تست‌ها خطا ندی.', tasks: [
+      { subjectId: 'database', lessonFrom: 1, lessonTo: 4, quizTarget: 107, mode: 'both', note: 'دیتابیس (روز ۱ از ۳) • فصل‌های ۱ تا ۴' }
+    ]},
+    { date: '2027-01-02', faDate: 'شنبه ۱۲ دی', phase: 'تخصصی', mentorTip: 'قوانین نرمال‌سازی، SQL و تراکنش‌های ACID پایه سوالات تکراری آزمون هستند؛ حتماً تست‌های نشان‌دار را علامت بزن.', tasks: [
+      { subjectId: 'database', lessonFrom: 5, lessonTo: 8, quizTarget: 107, mode: 'both', note: 'دیتابیس (روز ۲ از ۳) • فصل‌های ۵ تا ۸' }
+    ]},
+    { date: '2027-01-03', faDate: 'یکشنبه ۱۳ دی', phase: 'تخصصی', mentorTip: 'با بستن دیتابیس امروز، سنگین‌ترین دو درس تخصصی (شبکه + دیتابیس) کامل تمام می‌شوند. روحیه‌ات را بالا نگه دار!', tasks: [
+      { subjectId: 'database', lessonFrom: 9, lessonTo: 11, quizTarget: 107, mode: 'both', note: 'دیتابیس (روز ۳ از ۳) • فصل‌های ۹ تا ۱۱ (تکمیل دیتابیس)' }
+    ]},
+    { date: '2027-01-04', faDate: 'دوشنبه ۱۴ دی', phase: 'تخصصی + تامین اجتماعی', mentorTip: 'از امروز هر روز یک دوز سبک قوانین تامین اجتماعی هم می‌زنیم تا در حافظه بلندمدتت بنشیند و روز آخر فشار نیاید.', tasks: [
+      { subjectId: 'operating-systems', lessonFrom: 1, lessonTo: 3, quizTarget: 59, mode: 'both', note: 'سیستم عامل (روز ۱ از ۳) • فصل‌های ۱ تا ۳' },
+      { subjectId: 'social-security-law', lessonFrom: 0, lessonTo: 0, quizTarget: 30, mode: 'quiz', note: 'فقط تست • نیمه اول قوانین تامین اجتماعی' }
+    ]},
+    { date: '2027-01-05', faDate: 'سه‌شنبه ۱۵ دی', phase: 'تخصصی + تامین اجتماعی', mentorTip: 'زمان‌بندی پردازنده و بن‌بست (بانکدار) را حتماً با مثال عددی داخل درس‌نامه مرور کن. تامین اجتماعی هم امروز ۱۰۰٪ تمام می‌شود!', tasks: [
+      { subjectId: 'operating-systems', lessonFrom: 4, lessonTo: 7, quizTarget: 58, mode: 'both', note: 'سیستم عامل (روز ۲ از ۳) • فصل‌های ۴ تا ۷' },
+      { subjectId: 'social-security-law', lessonFrom: 0, lessonTo: 0, quizTarget: 30, mode: 'quiz', note: 'فقط تست • نیمه دوم و تکمیل تامین اجتماعی' }
+    ]},
+    { date: '2027-01-06', faDate: 'چهارشنبه ۱۶ دی', phase: 'تخصصی + عمومی', mentorTip: 'امروز سیستم‌های عامل تمام می‌شود. تست‌های ICDL سریع و نمره‌آور هستند؛ آن را در تایم استراحت ذهنی بین تخصصی‌ها بزن.', tasks: [
+      { subjectId: 'operating-systems', lessonFrom: 8, lessonTo: 10, quizTarget: 58, mode: 'both', note: 'سیستم عامل (روز ۳ از ۳) • فصل‌های ۸ تا ۱۰ (تکمیل سیستم عامل)' },
+      { subjectId: 'icdl', lessonFrom: 0, lessonTo: 0, quizTarget: 60, mode: 'quiz', note: 'فقط تست • نیمه اول ICDL' }
+    ]},
+    { date: '2027-01-07', faDate: 'پنجشنبه ۱۷ دی', phase: 'تخصصی + عمومی', mentorTip: 'فرمول‌های CPI، MIPS و قانون آمدال در معماری بسیار پرتکرارند؛ آن‌ها را روی یک برگه خلاصه بنویس.', tasks: [
+      { subjectId: 'computer-architecture', lessonFrom: 1, lessonTo: 4, quizTarget: 72, mode: 'both', note: 'معماری (روز ۱ از ۲) • فصل‌های ۱ تا ۴' },
+      { subjectId: 'icdl', lessonFrom: 0, lessonTo: 0, quizTarget: 58, mode: 'quiz', note: 'فقط تست • تکمیل ICDL' }
+    ]},
+    { date: '2027-01-08', faDate: 'جمعه ۱۸ دی', phase: 'تخصصی + عمومی', mentorTip: 'خط لوله (Pipeline)، کش و DMA بخش طلایی معماری‌اند. با زدن تست‌های امروز ۴ درس بزرگ تخصصی تمام می‌شوند!', tasks: [
+      { subjectId: 'computer-architecture', lessonFrom: 5, lessonTo: 8, quizTarget: 71, mode: 'both', note: 'معماری (روز ۲ از ۲) • فصل‌های ۵ تا ۸ (تکمیل معماری)' },
+      { subjectId: 'farsi', lessonFrom: 0, lessonTo: 0, quizTarget: 60, mode: 'quiz', note: 'فقط تست • نیمه اول فارسی' }
+    ]},
+    { date: '2027-01-09', faDate: 'شنبه ۱۹ دی', phase: 'تخصصی', mentorTip: 'امنیت داده هم‌پوشانی زیادی با شبکه دارد، پس سریع‌تر جلو می‌رود. فقط روی CIA، رمزنگاری، ISO 27001 و کنترل دسترسی تمرکز کن.', tasks: [
+      { subjectId: 'data-security', lessonFrom: 1, lessonTo: 10, quizTarget: 129, mode: 'both', note: 'امنیت داده (فشرده) • تمام ۱۰ فصل' }
+    ]},
+    { date: '2027-01-10', faDate: 'یکشنبه ۲۰ دی', phase: 'تخصصی + عمومی', mentorTip: 'مهندسی نرم‌افزار سبک و مفهومی است (۲ روز اختصاص دادیم). وقت آزاد امروز را به فارسی و هوش بده تا تراز عمومی بالا برود.', tasks: [
+      { subjectId: 'software-engineering', lessonFrom: 1, lessonTo: 4, quizTarget: 28, mode: 'both', note: 'مهندسی نرم‌افزار (روز ۱ از ۲) • فصل‌های ۱ تا ۴' },
+      { subjectId: 'farsi', lessonFrom: 0, lessonTo: 0, quizTarget: 58, mode: 'quiz', note: 'فقط تست • تکمیل فارسی' },
+      { subjectId: 'intelligence', lessonFrom: 0, lessonTo: 0, quizTarget: 50, mode: 'quiz', note: 'فقط تست • نیمه اول هوش' }
+    ]},
+    { date: '2027-01-11', faDate: 'دوشنبه ۲۱ دی', phase: 'تخصصی + عمومی', mentorTip: 'امروز هر ۶۴ فصل تخصصی تمام می‌شود! 🎉 با خیال راحت تست‌های هوش و ریاضی را زمان‌دار تمرین کن.', tasks: [
+      { subjectId: 'software-engineering', lessonFrom: 5, lessonTo: 8, quizTarget: 27, mode: 'both', note: 'مهندسی نرم‌افزار (روز ۲ از ۲) • فصل‌های ۵ تا ۸ (تکمیل تخصصی‌ها)' },
+      { subjectId: 'intelligence', lessonFrom: 0, lessonTo: 0, quizTarget: 50, mode: 'quiz', note: 'فقط تست • تکمیل هوش' },
+      { subjectId: 'math-stats', lessonFrom: 0, lessonTo: 0, quizTarget: 50, mode: 'quiz', note: 'فقط تست • نیمه اول ریاضی و آمار' }
+    ]},
+    { date: '2027-01-12', faDate: 'سه‌شنبه ۲۲ دی', phase: 'عمومی (فقط تست)', mentorTip: 'فقط ۲ روز تا آزمون! امروز فقط تست زمان‌دار عمومی بزن و درگیر درس‌نامه جدید نشو.', tasks: [
+      { subjectId: 'math-stats', lessonFrom: 0, lessonTo: 0, quizTarget: 49, mode: 'quiz', note: 'فقط تست • تکمیل ریاضی و آمار' },
+      { subjectId: 'english', lessonFrom: 0, lessonTo: 0, quizTarget: 80, mode: 'quiz', note: 'فقط تست • ۸۰ تست پرتکرار انگلیسی' },
+      { subjectId: 'islamic-studies', lessonFrom: 0, lessonTo: 0, quizTarget: 80, mode: 'quiz', note: 'فقط تست • ۸۰ تست پرتکرار معارف' }
+    ]},
+    { date: '2027-01-13', faDate: 'چهارشنبه ۲۳ دی', phase: 'عمومی + جمع‌بندی (فقط تست)', mentorTip: 'امروز شب قبل آزمون است! آزمون ۱۴۰۲ را شبیه‌سازی کن، یک مرور سبک روی غلط‌ها بزن و قبل از ساعت ۲۳ بخواب.', tasks: [
+      { subjectId: 'general-knowledge', lessonFrom: 0, lessonTo: 0, quizTarget: 80, mode: 'quiz', note: 'فقط تست • ۸۰ تست پرتکرار اطلاعات عمومی' },
+      { subjectId: 'past-exams', lessonFrom: 0, lessonTo: 0, quizTarget: 71, mode: 'quiz', note: 'فقط تست • شبیه‌سازی آزمون ۱۴۰۲' }
+    ]}
+  ];
+
+  function localIsoToday() {
     const d = new Date();
-    d.setDate(d.getDate() + 20);
-    return d.toISOString().slice(0, 10);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function defaultExamDate() {
+    return OFFICIAL_EXAM_DATE;
   }
 
   function createDefaultState() {
@@ -39,8 +118,9 @@
       fontFamily: 'vazirmatn',
       fontSize: 'md',
       examDate: defaultExamDate(),
-      dailyGoal: 30,
-      activeSubjectId: getReadySubjects()[0]?.id || 'data-security',
+      examDateVersion: EXAM_DATE_VERSION,
+      dailyGoal: 150,
+      activeSubjectId: getReadySubjects()[0]?.id || 'net-security',
       progress: {
         // [subjectId]: { answered: { [qId]: { selected, correct, ts } }, bookmarks: [qId], readLessons: [topicId], wrongIds: [qId] }
       },
@@ -53,7 +133,13 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
-      return { ...createDefaultState(), ...parsed };
+      const merged = { ...createDefaultState(), ...parsed };
+      if ((merged.examDateVersion || 0) < EXAM_DATE_VERSION) {
+        merged.examDate = OFFICIAL_EXAM_DATE;
+        merged.examDateVersion = EXAM_DATE_VERSION;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch {}
+      }
+      return merged;
     } catch {
       return createDefaultState();
     }
@@ -96,10 +182,254 @@
   }
 
   function getDaysLeft() {
-    const target = new Date(state.examDate + 'T23:59:59');
-    const now = new Date();
-    const diff = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+    const todayStr = localIsoToday();
+    const today = new Date(todayStr + 'T00:00:00');
+    const target = new Date(state.examDate + 'T00:00:00');
+    const diff = Math.round((target - today) / (1000 * 60 * 60 * 24));
     return Math.max(0, diff);
+  }
+
+  function getTodayPlanEntry() {
+    const todayIso = localIsoToday();
+    let entry = STUDY_SCHEDULE_1405.find(d => d.date === todayIso);
+    if (!entry) {
+      if (todayIso < STUDY_SCHEDULE_1405[0].date) entry = STUDY_SCHEDULE_1405[0];
+      else entry = STUDY_SCHEDULE_1405[STUDY_SCHEDULE_1405.length - 1];
+    }
+    return { entry, todayIso, isExamDay: todayIso === OFFICIAL_EXAM_DATE };
+  }
+
+  function getTaskLiveStatus(task) {
+    const lesson = getLessonData(task.subjectId);
+    const p = getSubjProgress(task.subjectId);
+    const subj = window.EXAM_SUBJECTS.find(s => s.id === task.subjectId);
+    const todayIso = localIsoToday();
+
+    let totalLessonsToday = 0;
+    let remainingLessons = 0;
+    let firstUnreadLid = null;
+    if (task.mode === 'both' && lesson && task.lessonFrom > 0) {
+      const slice = lesson.lessons.slice(task.lessonFrom - 1, task.lessonTo);
+      totalLessonsToday = slice.length;
+      slice.forEach(l => {
+        const lid = l.lessonId || l.topicId;
+        if (!p.readLessons.includes(lid)) {
+          remainingLessons++;
+          if (!firstUnreadLid) firstUnreadLid = lid;
+        }
+      });
+      if (!firstUnreadLid && slice[0]) firstUnreadLid = slice[0].lessonId || slice[0].topicId;
+    }
+
+    let answeredTodaySubj = 0;
+    Object.values(p.answered || {}).forEach(a => {
+      if (a.ts && a.ts.slice(0, 10) === todayIso) answeredTodaySubj++;
+    });
+    const remainingTests = Math.max(0, (task.quizTarget || 0) - answeredTodaySubj);
+    const doneAll = (task.mode !== 'both' || remainingLessons === 0) && remainingTests === 0;
+
+    return {
+      subj,
+      lesson,
+      totalLessonsToday,
+      remainingLessons,
+      firstUnreadLid,
+      answeredTodaySubj,
+      remainingTests,
+      doneAll
+    };
+  }
+
+  function computeStudyStreak() {
+    const activeDates = new Set();
+    Object.values(state.progress || {}).forEach(p => {
+      Object.values(p.answered || {}).forEach(a => {
+        if (a.ts) activeDates.add(a.ts.slice(0, 10));
+      });
+    });
+    if (activeDates.size === 0) return 0;
+    const todayIso = localIsoToday();
+    const d = new Date(todayIso + 'T12:00:00');
+    if (!activeDates.has(todayIso)) {
+      d.setDate(d.getDate() - 1);
+      const yIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (!activeDates.has(yIso)) return 0;
+    }
+    let streak = 0;
+    while (true) {
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (activeDates.has(iso)) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function computeMentorGuidance(todayPlan, todayIso, isExamDay, todayTaskCards) {
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'صبح بخیر' : hour < 17 ? 'ظهر بخیر' : hour < 22 ? 'عصر/شب بخیر' : 'وقت استراحت نزدیک است';
+
+    // آمار کل تخصصی، تامین اجتماعی، دقت و ضعیف‌ترین درس
+    let specRead = 0, specTotal = 0;
+    let totalSolved = 0, totalCorrect = 0, totalQuestions = 0;
+    let weakest = null;
+
+    getReadySubjects().forEach(s => {
+      const ss = getSubjectStats(s.id);
+      const p = getSubjProgress(s.id);
+      totalSolved += ss.answered;
+      totalQuestions += ss.total;
+      Object.values(p.answered || {}).forEach(a => { if (a.correct) totalCorrect++; });
+
+      if (SPECIALIZED_IDS.includes(s.id)) {
+        specRead += ss.lessonsRead;
+        specTotal += ss.lessonsTotal;
+      }
+      if (ss.answered >= 5) {
+        const pct = Math.round((Object.values(p.answered || {}).filter(a => a.correct).length / ss.answered) * 100);
+        if (!weakest || pct < weakest.pct) weakest = { subj: s, pct, answered: ss.answered };
+      }
+    });
+
+    const ssStats = getSubjectStats('social-security-law');
+    const overallAccuracy = totalSolved > 0 ? Math.round((totalCorrect / totalSolved) * 100) : null;
+    const streakDays = computeStudyStreak();
+
+    // بررسی عقب‌افتادگی از روزهای گذشته در برنامه ۱۶ روزه
+    let overdueLessons = 0;
+    let firstOverdue = null;
+    STUDY_SCHEDULE_1405.forEach(day => {
+      if (day.date < todayIso) {
+        day.tasks.forEach(t => {
+          if (t.mode === 'both' && t.lessonFrom > 0) {
+            const lesson = getLessonData(t.subjectId);
+            const p = getSubjProgress(t.subjectId);
+            if (!lesson) return;
+            const slice = lesson.lessons.slice(t.lessonFrom - 1, t.lessonTo);
+            slice.forEach(l => {
+              const lid = l.lessonId || l.topicId;
+              if (!p.readLessons.includes(lid)) {
+                overdueLessons++;
+                if (!firstOverdue) {
+                  firstOverdue = { subjectId: t.subjectId, lid, title: l.title, subjTitle: window.EXAM_SUBJECTS.find(x => x.id === t.subjectId)?.title || t.subjectId };
+                }
+              }
+            });
+          }
+        });
+      }
+    });
+
+    // زمان تخمینی باقی‌مانده امروز
+    const remLessonsToday = todayTaskCards.reduce((acc, x) => acc + x.st.remainingLessons, 0);
+    const remTestsToday = todayTaskCards.reduce((acc, x) => acc + x.st.remainingTests, 0);
+    const estMinutesToday = Math.round(remLessonsToday * 12 + remTestsToday * 1.1);
+
+    // وضعیت ریتم مطالعه
+    let statusLabel = 'روی برنامه';
+    let statusTone = 'ok';
+    if (isExamDay) {
+      statusLabel = 'روز آزمون 🎯';
+      statusTone = 'ahead';
+    } else if (overdueLessons >= 4) {
+      statusLabel = `عقب‌افتاده (${toFa(overdueLessons)} فصل)`;
+      statusTone = 'warn';
+    } else if (overdueLessons > 0) {
+      statusLabel = `کمی عقب (${toFa(overdueLessons)} فصل)`;
+      statusTone = 'warn';
+    } else if (remLessonsToday === 0 && remTestsToday === 0) {
+      statusLabel = 'هدف امروز تکمیل شد 🚀';
+      statusTone = 'ahead';
+    } else if (totalSolved === 0 && specRead === 0) {
+      statusLabel = 'آماده شروع پرقدرت';
+      statusTone = 'start';
+    }
+
+    // انتخاب تنها ۱ «اقدام بعدی پیشنهادی منتور»
+    let nextAction = null;
+    if (isExamDay) {
+      nextAction = {
+        type: 'none',
+        title: 'آرامش و اعتمادبه‌نفس در جلسه آزمون',
+        desc: 'دیگه دنبال مطلب جدید نرو؛ مدیریت زمان و تکنیک ضربدر و منها امروز کلید موفقیتت است.'
+      };
+    } else {
+      const firstUnreadCard = todayTaskCards.find(x => x.task.mode === 'both' && x.st.remainingLessons > 0);
+      const firstQuizCard = todayTaskCards.find(x => x.st.remainingTests > 0);
+      const mb = getTotalMistakesAndBookmarks();
+
+      if (firstUnreadCard) {
+        const lid = firstUnreadCard.st.firstUnreadLid;
+        const lObj = firstUnreadCard.st.lesson?.lessons.find(l => (l.lessonId || l.topicId) === lid);
+        nextAction = {
+          type: 'study',
+          subjectId: firstUnreadCard.task.subjectId,
+          lid,
+          title: `الان بخوان: ${lObj?.title || firstUnreadCard.st.subj?.title}`,
+          desc: `درس ${firstUnreadCard.st.subj?.title} (${toFa(firstUnreadCard.st.remainingLessons)} فصل امروز باقی‌مانده) — اول درس‌نامه را کامل ببند، بعد مستقیم برو سراغ تست.`,
+          btnLabel: '📘 شروع این فصل'
+        };
+      } else if (firstQuizCard) {
+        nextAction = {
+          type: 'quiz',
+          subjectId: firstQuizCard.task.subjectId,
+          title: `نوبت تست: ${firstQuizCard.st.subj?.title} (${toFa(firstQuizCard.st.remainingTests)} تست باقی‌مانده)`,
+          desc: firstQuizCard.task.mode === 'both'
+            ? 'آفرین! درس‌نامه‌های امروز این درس تمام شد. الان با تست‌زنی مطالب را در حافظه قفل کن.'
+            : 'تایم تست سرعتی! بدون دیدن درس‌نامه فقط تست بزن و بعد پاسخنامه نکات را بخوان.',
+          btnLabel: '📝 شروع تست امروز'
+        };
+      } else if (firstOverdue) {
+        nextAction = {
+          type: 'study',
+          subjectId: firstOverdue.subjectId,
+          lid: firstOverdue.lid,
+          title: `جبرانی: ${firstOverdue.title}`,
+          desc: `هدف امروز تمام شد! اگر انرژی داری این فصل جاافتاده از ${firstOverdue.subjTitle} را جبران کن.`,
+          btnLabel: '⚡ بستن فصل جبرانی'
+        };
+      } else if (mb.wrong > 0) {
+        const wrongSubj = getReadySubjects().find(s => getSubjProgress(s.id).wrongIds.length > 0);
+        nextAction = {
+          type: 'wrong',
+          subjectId: wrongSubj?.id || state.activeSubjectId,
+          title: `مرور هوشمند ${toFa(mb.wrong)} سوال غلط`,
+          desc: 'همه کارهای امروز تمام شده! مرور غلط‌ها بیشترین بازده نمره را در روزهای پایانی دارد.',
+          btnLabel: '🔁 مرور غلط‌ها'
+        };
+      } else {
+        nextAction = {
+          type: 'quiz',
+          subjectId: 'social-security-law',
+          title: 'تکمیل فوق‌برنامه: تست قوانین تامین اجتماعی',
+          desc: 'از برنامه جلویی! چند تست سریع از قوانین تامین اجتماعی بزن تا خیالت از این بخش راحت شود.',
+          btnLabel: '⚖️ شروع تست تامین اجتماعی'
+        };
+      }
+    }
+
+    return {
+      greeting,
+      statusLabel,
+      statusTone,
+      overdueLessons,
+      firstOverdue,
+      specRead,
+      specTotal,
+      socialDone: ssStats.answered,
+      socialTotal: ssStats.total,
+      totalSolved,
+      totalQuestions,
+      overallAccuracy,
+      streakDays,
+      weakest,
+      estMinutesToday,
+      nextAction,
+      mentorTip: todayPlan.mentorTip || 'روی کیفیت هر تست تمرکز کن نه فقط تعداد.'
+    };
   }
 
   function formatFaDate(iso) {
@@ -112,7 +442,7 @@
   }
 
   function todayAnsweredCount() {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localIsoToday();
     let count = 0;
     Object.values(state.progress).forEach(p => {
       Object.values(p.answered || {}).forEach(a => {
@@ -172,7 +502,7 @@
     });
 
     const titles = {
-      dashboard: ['داشبورد و نقشه راه ۲۰ روزه', 'مرور منظم درس به درس برای آمادگی آزمون استخدامی'],
+      dashboard: ['مربی هوشمند و برنامه ۱۶ روزه (تا ۲۴ دی ۱۴۰۵)', 'تخصصی: درس‌نامه کامل + تست • عمومی و تامین اجتماعی: فقط تست'],
       study: [`درس‌نامه: ${subj?.title || ''}`, 'مطالعه نکته‌محور مباحث و دام‌های تستی'],
       'quiz-setup': [`تنظیم آزمون: ${subj?.title || ''}`, 'حالت آموزشی یا شبیه‌سازی آزمون واقعی با نمره منفی'],
       quiz: [`در حال آزمون: ${subj?.title || ''}`, 'کلیدهای میانبر: ۱ تا ۴ برای انتخاب گزینه، B برای نشان‌کردن'],
@@ -267,12 +597,156 @@
       { title: 'جمع‌بندی و آزمون‌های گذشته', category: 'جامع' }
     ];
 
+    const { entry: todayPlan, todayIso, isExamDay } = getTodayPlanEntry();
+    const todayFaLabel = formatFaDate(todayIso);
+    const todayTaskCards = todayPlan.tasks.map(t => ({ task: t, st: getTaskLiveStatus(t) }));
+    const totalRemLessonsToday = todayTaskCards.reduce((acc, x) => acc + x.st.remainingLessons, 0);
+    const totalLessonsAssigned = todayTaskCards.reduce((acc, x) => acc + x.st.totalLessonsToday, 0);
+    const totalRemTestsToday = todayTaskCards.reduce((acc, x) => acc + x.st.remainingTests, 0);
+    const totalTestsAssigned = todayTaskCards.reduce((acc, x) => acc + (x.task.quizTarget || 0), 0);
+    const mentor = computeMentorGuidance(todayPlan, todayIso, isExamDay, todayTaskCards);
+    const estHours = Math.floor(mentor.estMinutesToday / 60);
+    const estMins = mentor.estMinutesToday % 60;
+    const estLabel = mentor.estMinutesToday <= 0
+      ? 'تکمیل شد'
+      : estHours > 0
+        ? `حدود ${toFa(estHours)} ساعت${estMins > 0 ? ` و ${toFa(estMins)} دقیقه` : ''}`
+        : `حدود ${toFa(estMins)} دقیقه`;
+
     root.innerHTML = `
+      <section class="today-mission-card mentor-card">
+        <div class="today-mission-head">
+          <div>
+            <div class="mentor-eyebrow">
+              <span>🧠 مربی هوشمند آزمون</span>
+              <span class="mentor-status is-${mentor.statusTone}">${escapeHtml(mentor.statusLabel)}</span>
+            </div>
+            <h2 class="today-mission-title">
+              ${isExamDay ? '🎯 امروز روز آزمون است!' : `${escapeHtml(mentor.greeting)}! برنامه ${escapeHtml(todayPlan.faDate)} (${escapeHtml(todayFaLabel)})`}
+            </h2>
+            <small style="color:var(--text-soft);font-weight:600">
+              ${isExamDay
+                ? 'با آرامش، اعتمادبه‌نفس و مدیریت زمان در جلسه آزمون بدرخشید!'
+                : `فقط <strong>${toFa(daysLeft)} روز</strong> تا پنجشنبه ۲۴ دی ۱۴۰۵ • فاز: <strong>${escapeHtml(todayPlan.phase)}</strong> • زمان باقی‌مانده امروز: <strong>${estLabel}</strong>`}
+            </small>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span class="badge ${totalRemLessonsToday === 0 ? 'badge-ready' : 'badge-primary'}">
+              📘 درس‌نامه: ${totalLessonsAssigned === 0 ? '۰ (فقط تست)' : `${toFa(totalRemLessonsToday)}/${toFa(totalLessonsAssigned)} مانده`}
+            </span>
+            <span class="badge ${totalRemTestsToday === 0 ? 'badge-ready' : 'badge-secondary'}">
+              📝 تست: ${toFa(totalRemTestsToday)}/${toFa(totalTestsAssigned)} مانده
+            </span>
+          </div>
+        </div>
+
+        <div class="mentor-action-box">
+          <div class="mentor-action-copy">
+            <div class="mentor-action-tag">⚡ اقدام بعدی پیشنهادی منتور</div>
+            <strong>${escapeHtml(mentor.nextAction.title)}</strong>
+            <p>${escapeHtml(mentor.nextAction.desc)}</p>
+          </div>
+          ${mentor.nextAction.type !== 'none' ? `
+            <button class="btn btn-primary mentor-action-btn" data-mentor-type="${mentor.nextAction.type}" data-mentor-subj="${mentor.nextAction.subjectId || ''}" data-mentor-lid="${escapeHtml(mentor.nextAction.lid || '')}">
+              ${escapeHtml(mentor.nextAction.btnLabel)}
+            </button>
+          ` : ''}
+        </div>
+
+        <div class="mentor-tip-line">
+          <span>💡 <strong>توصیه امروز:</strong> ${escapeHtml(mentor.mentorTip)}</span>
+          ${mentor.weakest ? `<span class="mentor-weak-chip">🎯 نقطه نیازمند توجه: <strong>${escapeHtml(mentor.weakest.subj.title)}</strong> (${toFa(mentor.weakest.pct)}٪ دقت)</span>` : ''}
+        </div>
+
+        <div class="mentor-kpi-strip">
+          <div class="mentor-mini-kpi">
+            <span>📘 تخصصی (درس‌نامه)</span>
+            <strong>${toFa(mentor.specRead)} / ${toFa(mentor.specTotal)} فصل</strong>
+            <div class="progress-bar"><div class="progress-fill" style="width:${Math.round((mentor.specRead / Math.max(1, mentor.specTotal)) * 100)}%"></div></div>
+          </div>
+          <div class="mentor-mini-kpi">
+            <span>⚖️ تامین اجتماعی</span>
+            <strong>${toFa(mentor.socialDone)} / ${toFa(mentor.socialTotal)} تست</strong>
+            <div class="progress-bar"><div class="progress-fill" style="width:${Math.round((mentor.socialDone / Math.max(1, mentor.socialTotal)) * 100)}%;background:#0e7490"></div></div>
+          </div>
+          <div class="mentor-mini-kpi">
+            <span>🎯 دقت پاسخ‌ها</span>
+            <strong>${mentor.overallAccuracy === null ? '—' : `${toFa(mentor.overallAccuracy)}٪`}</strong>
+            <small>${toFa(mentor.totalSolved)} از ${toFa(mentor.totalQuestions)} تست کل</small>
+          </div>
+          <div class="mentor-mini-kpi">
+            <span>🔥 زنجیره مطالعه</span>
+            <strong>${toFa(mentor.streakDays)} روز پیاپی</strong>
+            <small>${mentor.overdueLessons > 0 ? `${toFa(mentor.overdueLessons)} فصل جبرانی` : 'بدون عقب‌افتادگی'}</small>
+          </div>
+        </div>
+
+        <div class="today-tasks-grid">
+          ${todayTaskCards.map(({ task, st }) => `
+            <div class="today-task-item ${st.doneAll ? 'is-done' : ''}">
+              <div class="today-task-top">
+                <strong>${st.subj?.icon || '📌'} ${escapeHtml(st.subj?.title || task.subjectId)}</strong>
+                <span class="badge ${task.mode === 'both' ? 'badge-primary' : 'badge-warning'}">
+                  ${task.mode === 'both' ? 'درس‌نامه + تست' : 'فقط تست'}
+                </span>
+              </div>
+              <small style="color:var(--text-muted);font-weight:600">${escapeHtml(task.note || '')}</small>
+              <div class="today-task-stats">
+                <div class="today-kpi">
+                  <span class="kpi-num ${st.remainingLessons === 0 ? 'is-zero' : ''}">
+                    ${task.mode === 'both' ? (st.remainingLessons === 0 ? '✓' : toFa(st.remainingLessons)) : '—'}
+                  </span>
+                  <small>${task.mode === 'both' ? (st.remainingLessons === 0 ? 'درس‌نامه تمام شد' : 'درس‌نامه باقی‌مانده') : 'نیاز به درس‌نامه نیست'}</small>
+                </div>
+                <div class="today-kpi">
+                  <span class="kpi-num ${st.remainingTests === 0 ? 'is-zero' : ''}">
+                    ${st.remainingTests === 0 ? '✓' : toFa(st.remainingTests)}
+                  </span>
+                  <small>${st.remainingTests === 0 ? 'تست امروز تمام شد' : 'تست در انتظار'}</small>
+                </div>
+              </div>
+              <div class="today-task-actions">
+                ${task.mode === 'both' ? `
+                  <button class="btn btn-soft btn-sm" data-today-study="${task.subjectId}" data-today-lid="${escapeHtml(st.firstUnreadLid || '')}">📘 درس‌نامه</button>
+                ` : ''}
+                <button class="btn btn-primary btn-sm" data-today-quiz="${task.subjectId}">📝 شروع تست</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <details class="plan-timeline-details">
+          <summary>📅 مشاهده نقشه کامل ۱۶ روزه منتور (سه‌شنبه ۸ دی تا پنجشنبه ۲۴ دی) <span>باز / بسته ▾</span></summary>
+          <p class="mentor-math-note">
+            ⚖️ <strong>نکته ریاضی برنامه:</strong> ۵ درس تخصصی×۳ روز + مهندسی نرم‌افزار×۲ روز = <strong>۱۷ روز</strong> (۱ روز بیشتر از کل فرصت ۱۶ روزه). برای اینکه هیچ فصلی جا نماند و <strong>۱۰۰٪ قوانین تامین اجتماعی + تست عمومی‌ها</strong> هم پوشش داده شود، شبکه، دیتابیس و سیستم‌عامل هرکدام <strong>۳ روز</strong>، معماری <strong>۲ روز</strong>، امنیت داده <strong>۱ روز فشرده</strong> و مهندسی نرم‌افزار <strong>۲ روز</strong> گرفته‌اند.
+          </p>
+          <div class="plan-timeline-list">
+            ${STUDY_SCHEDULE_1405.map(d => {
+              const isToday = d.date === todayIso;
+              const isPast = d.date < todayIso;
+              const names = d.tasks.map(t => {
+                const s = window.EXAM_SUBJECTS.find(x => x.id === t.subjectId);
+                return `${s?.title || t.subjectId} (${toFa(t.quizTarget)} تست${t.mode === 'both' ? ` + ${toFa(t.lessonTo - t.lessonFrom + 1)} فصل` : ''})`;
+              }).join(' • ');
+              return `
+                <div class="plan-day-row ${isToday ? 'is-today' : ''} ${isPast ? 'is-past' : ''}">
+                  <div class="plan-day-head">
+                    <span>${isToday ? '👈 ' : ''}${escapeHtml(d.faDate)} ۱۴۰۵</span>
+                    <span class="badge ${d.phase.startsWith('تخصصی') ? 'badge-primary' : 'badge-warning'}" style="font-size:10px">${escapeHtml(d.phase)}</span>
+                  </div>
+                  <div style="color:var(--text-muted);line-height:1.55">${escapeHtml(names)}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </details>
+      </section>
+
       <section class="hero-banner">
         <div>
-          <h2>تا آزمون استخدامی فقط ${toFa(daysLeft)} روز باقی مانده!</h2>
+          <h2>تا آزمون استخدامی (پنجشنبه ۲۴ دی ۱۴۰۵) فقط ${toFa(daysLeft)} روز باقی مانده!</h2>
           <p>
-            برنامه درس‌به‌درس طراحی شده است. همین حالا با درس اول (<strong>${escapeHtml(activeLesson?.title || 'امنیت داده')}</strong> — شامل <strong>${toFa(stats.total)} سوال کامل</strong> و <strong>${toFa(stats.lessonsTotal)} فصل درس‌نامه</strong>) شروع کن.
+            برنامه ۱۶ روزه منتور طوری تنظیم شده که تمام <strong>۶۴ فصل درس‌نامه تخصصی</strong> تا ۲۱ دی کامل خوانده شود، <strong>۱۰۰٪ قوانین تامین اجتماعی</strong> (۶۰ تست) در ۱۴ و ۱۵ دی تثبیت شود و تست‌های <strong>عمومی و آزمون ۱۴۰۲</strong> تا ۲۳ دی جمع‌بندی شوند.
           </p>
           <div class="hero-actions">
             <button class="btn btn-hero-white" data-action="go-study">📘 مطالعه درس‌نامه</button>
@@ -281,10 +755,10 @@
           </div>
         </div>
         <div class="hero-progress-box">
-          <div class="big-num">${toFa(todayCount)} / ${toFa(state.dailyGoal)}</div>
-          <small>تست حل‌شده امروز (${toFa(todayPct)}٪)</small>
+          <div class="big-num">${toFa(todayCount)} / ${toFa(totalTestsAssigned || state.dailyGoal)}</div>
+          <small>تست حل‌شده امروز (${toFa(Math.min(100, Math.round((todayCount / Math.max(1, totalTestsAssigned || state.dailyGoal)) * 100)))}٪)</small>
           <div class="progress-bar" style="margin-top:10px;background:rgba(255,255,255,0.22)">
-            <div class="progress-fill" style="width:${todayPct}%;background:#fff"></div>
+            <div class="progress-fill" style="width:${Math.min(100, Math.round((todayCount / Math.max(1, totalTestsAssigned || state.dailyGoal)) * 100))}%;background:#fff"></div>
           </div>
         </div>
       </section>
@@ -392,6 +866,45 @@
     root.querySelector('[data-action="go-study"]')?.addEventListener('click', () => navigate('study'));
     root.querySelector('[data-action="go-quiz-setup"]')?.addEventListener('click', () => navigate('quiz-setup'));
     root.querySelector('[data-action="quick-wrong"]')?.addEventListener('click', () => startWrongReview(state.activeSubjectId));
+    root.querySelector('[data-mentor-type]')?.addEventListener('click', e => {
+      const btn = e.currentTarget;
+      const type = btn.dataset.mentorType;
+      const subj = btn.dataset.mentorSubj;
+      const lid = btn.dataset.mentorLid;
+      if (type === 'study' && subj) {
+        state.activeSubjectId = subj;
+        activeLessonTopicId = lid || null;
+        mobileTocOpen = false;
+        saveState();
+        navigate('study');
+      } else if (type === 'quiz' && subj) {
+        state.activeSubjectId = subj;
+        setupConfig.topic = 'all';
+        setupConfig.examNum = 'all';
+        saveState();
+        navigate('quiz-setup');
+      } else if (type === 'wrong') {
+        startWrongReview(subj || state.activeSubjectId);
+      }
+    });
+    root.querySelectorAll('[data-today-study]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeSubjectId = btn.dataset.todayStudy;
+        activeLessonTopicId = btn.dataset.todayLid || null;
+        mobileTocOpen = false;
+        saveState();
+        navigate('study');
+      });
+    });
+    root.querySelectorAll('[data-today-quiz]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeSubjectId = btn.dataset.todayQuiz;
+        setupConfig.topic = 'all';
+        setupConfig.examNum = 'all';
+        saveState();
+        navigate('quiz-setup');
+      });
+    });
     root.querySelectorAll('[data-open-subject]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.activeSubjectId = btn.dataset.openSubject;
@@ -955,7 +1468,7 @@
   function recordAnswer(q, selectedIdx) {
     const p = getSubjProgress(activeQuiz.subjectId);
     const isCorrect = selectedIdx === q.displayAnswer;
-    p.answered[q.id] = { selected: selectedIdx, correct: isCorrect, ts: new Date().toISOString() };
+    p.answered[q.id] = { selected: selectedIdx, correct: isCorrect, ts: localIsoToday() + 'T' + new Date().toTimeString().slice(0, 8) };
     const wIdx = p.wrongIds.indexOf(q.id);
     if (isCorrect) {
       if (wIdx >= 0) p.wrongIds.splice(wIdx, 1);
@@ -1454,7 +1967,7 @@
     root.innerHTML = `
       <div class="setup-grid">
         <div class="card">
-          <h3 class="card-title">📅 تنظیمات برنامه ۲۰ روزه</h3>
+          <h3 class="card-title">📅 تنظیمات برنامه ۱۶ روزه (تا پنجشنبه ۲۴ دی ۱۴۰۵)</h3>
           <div class="field-group">
             <label for="setExamDate">تاریخ روز آزمون</label>
             <input type="date" id="setExamDate" value="${escapeHtml(state.examDate)}" />
